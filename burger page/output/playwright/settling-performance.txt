@@ -1,0 +1,68 @@
+async page => {
+  const label = `after-fast`;
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: `no-preference` });
+  await page.reload();
+  await page.waitForFunction(() => !document.querySelector(`[role=status]`));
+  if (await page.getByRole(`button`, { name: `Pausar rotação`, exact: true }).count()) await page.getByRole(`button`, { name: `Pausar rotação`, exact: true }).click();
+  await page.getByRole(`button`, { name: `Editar`, exact: true }).click();
+  for (const [name, value] of [[`Carne`,3],[`Queijo`,2],[`Alface`,3],[`Bacon`,5],[`Tomate`,6]]) {
+    await page.getByRole(`spinbutton`, { name: `Quantidade de ` + name, exact: true }).fill(String(value));
+  }
+  await page.waitForTimeout(1200);
+  const session = await page.context().newCDPSession(page);
+  await session.send(`Profiler.enable`);
+  await session.send(`Profiler.setSamplingInterval`, { interval: 1000 });
+  await session.send(`Profiler.start`);
+  const measuring = page.evaluate(async () => {
+    const urls = performance.getEntriesByType(`resource`);
+    const fiber = await import(urls.find(entry => entry.name.includes(`/@react-three_fiber.js`)).name);
+    const editor = await import(urls.filter(entry => entry.name.includes(`/src/components/burger-editor.mjs`)).at(-1).name);
+    return new Promise(resolve => {
+    const frames = [];
+    const active = [];
+    const start = performance.now();
+    let previous = start;
+    const tick = now => {
+      frames.push(now - previous);
+      const pivot = fiber._roots.get(document.querySelector(`canvas`))?.store.getState().scene.getObjectByName(`Burger editor`);
+      const state = pivot && editor.getBurgerPhysicsState(pivot.parent);
+      if (state && !state.sleeping) active.push(now - previous);
+      previous = now;
+      if (now - start >= 3500) resolve({ frames, active });
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    });
+  });
+  await page.getByRole(`button`, { name: `Montar burger`, exact: true }).click();
+  const { frames, active } = await measuring;
+  const { profile } = await session.send(`Profiler.stop`);
+  const nodes = new Map(profile.nodes.map(node => [node.id, node]));
+  const parents = new Map();
+  for (const node of profile.nodes) for (const child of node.children ?? []) parents.set(child, node.id);
+  const categories = {};
+  const self = {};
+  for (let i = 0; i < profile.samples.length; i++) {
+    let id = profile.samples[i];
+    const ms = profile.timeDeltas[i] / 1000;
+    const own = nodes.get(id).callFrame.functionName || nodes.get(id).callFrame.url || `(anonymous)`;
+    self[own] = (self[own] || 0) + ms;
+    const counted = new Set();
+    while (id) {
+      const name = nodes.get(id)?.callFrame.functionName;
+      if ([`createBurgerPhysics`,`integrate`,`draw`,`computeVertexNormals`,`computeBoundingBox`,`computeBoundingSphere`,`render`].includes(name) && !counted.has(name)) {
+        categories[name] = (categories[name] || 0) + ms;
+        counted.add(name);
+      }
+      id = parents.get(id);
+    }
+  }
+  const sorted = [...frames].sort((a,b) => a-b);
+  const report = { label, frames: frames.length, meanFrameMs: frames.reduce((a,b)=>a+b,0)/frames.length,
+    p95FrameMs: sorted[Math.floor(sorted.length*.95)], maxFrameMs: sorted.at(-1),
+    framesOver50ms: frames.filter(ms=>ms>50).length,
+    activeFrames: active.length, activeMeanFrameMs: active.reduce((a,b)=>a+b,0)/active.length, categories,
+    topSelfMs: Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,12) };
+  return report;
+}

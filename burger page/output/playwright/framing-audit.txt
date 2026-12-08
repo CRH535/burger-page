@@ -1,0 +1,62 @@
+async page => {
+  const errors = [];
+  page.on(`pageerror`, error => errors.push(String(error)));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: `no-preference` });
+  await page.reload();
+  await page.waitForFunction(() => !document.querySelector(`[role=status]`));
+  await page.getByRole(`button`, { name: `Editar`, exact: true }).click();
+  for (const [name, value] of [[`Carne`,3],[`Queijo`,2],[`Alface`,3],[`Bacon`,5],[`Tomate`,6]]) {
+    await page.getByRole(`spinbutton`, { name: `Quantidade de ` + name, exact: true }).fill(String(value));
+  }
+  await page.waitForTimeout(700);
+  const verify = async label => {
+    const measuring = page.evaluate(async () => {
+      const urls = performance.getEntriesByType(`resource`);
+      const fiber = await import(urls.find(entry => entry.name.includes(`/@react-three_fiber.js`)).name);
+      const editor = await import(urls.filter(entry => entry.name.includes(`/src/components/burger-editor.mjs`)).at(-1).name);
+      return new Promise((resolve, reject) => {
+        const frames = [];
+        const started = performance.now();
+        const tick = () => {
+          const state = fiber._roots.get(document.querySelector(`canvas`))?.store.getState();
+          const pivot = state?.scene.getObjectByName(`Burger editor`);
+          if (pivot && editor.getBurgerPhysicsState(pivot.parent)) {
+            state.scene.updateMatrixWorld(true);
+            const point = pivot.position.clone();
+            let minimumX = 1, maximumX = -1, minimumY = 1, maximumY = -1;
+            for (const layer of pivot.children.filter(layer => layer.visible)) layer.traverse(mesh => {
+              if (!mesh.isMesh) return;
+              const positions = mesh.geometry.attributes.position;
+              for (let v = 0; v < positions.count; v += 47) {
+                point.fromBufferAttribute(positions, v).applyMatrix4(mesh.matrixWorld).project(state.camera);
+                minimumX = Math.min(minimumX, point.x); maximumX = Math.max(maximumX, point.x);
+                minimumY = Math.min(minimumY, point.y); maximumY = Math.max(maximumY, point.y);
+              }
+            });
+            frames.push({ frame: frames.length, minimumX, maximumX, minimumY, maximumY });
+            if (Math.max(-minimumX, maximumX, -minimumY, maximumY) > 0.99) {
+              reject(new Error(`Ingredient clipped: ` + JSON.stringify(frames.at(-1))));
+              return;
+            }
+          }
+          if (frames.length >= 24) resolve(frames);
+          else if (performance.now() - started > 10000) reject(new Error(`No falling frames received`));
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    });
+    await page.getByRole(`button`, { name: `Montar burger`, exact: true }).click();
+    await page.screenshot({ path: `output/playwright/framing-` + label + `.png` });
+    const frames = await measuring;
+    return { label, first: frames[0], frames: frames.length, maximumNdc: Math.max(...frames.flatMap(frame => [-frame.minimumX, frame.maximumX, -frame.minimumY, frame.maximumY])) };
+  };
+  const desktop = await verify(`desktop`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole(`button`, { name: `Editar`, exact: true }).click();
+  await page.waitForTimeout(700);
+  const mobile = await verify(`mobile`);
+  if (errors.length || await page.getByRole(`alert`).count()) throw new Error(JSON.stringify(errors));
+  return { desktop, mobile, errors };
+}

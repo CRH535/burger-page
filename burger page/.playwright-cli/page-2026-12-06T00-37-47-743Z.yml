@@ -1,0 +1,38 @@
+- generic [ref=f3e3]:
+  - banner [ref=f3e4]:
+    - link "Burger Studio, início" [ref=f3e5] [cursor=pointer]:
+      - /url: ./
+      - text: burger
+      - generic [ref=f3e10]: studio
+      - generic [ref=f3e11]: ®
+    - generic [ref=f3e12]: UM CLÁSSICO. TODOS OS ÂNGULOS.
+    - link "Explore em 3D" [ref=f3e13] [cursor=pointer]:
+      - /url: "#viewer"
+  - main [ref=f3e17]:
+    - generic [ref=f3e18]:
+      - generic [ref=f3e19]: FEITO PARA DAR ÁGUA NA BOCA
+      - heading "De perto é ainda melhor." [level=1] [ref=f3e21]
+      - paragraph [ref=f3e22]: Gire, aproxime e descubra cada detalhe.
+    - generic [ref=f3e23]:
+      - generic [aria-hidden] [ref=f3e24]: BURGER
+      - generic [ref=f3e25]: EXPERIÊNCIA 3D
+      - generic [ref=f3e27]: THE ORIGINALNº 001
+      - group "Modelo 3D interativo de um hambúrguer. Arraste para girar, use Ctrl e a rolagem para aproximar e dê dois cliques para reiniciar." [ref=f3e28]
+      - generic:
+        - generic:
+          - text: Camadas de sabor.
+          - strong: Detalhes de verdade.
+      - generic:
+        - generic: Arraste para explorar
+        - generic: 360° DE PURO APETITE
+    - generic [ref=f3e35]:
+      - generic [ref=f3e36]:
+        - button "Retomar rotação" [ref=f3e61] [cursor=pointer]
+        - button "Reiniciar" [active] [ref=f3e42] [cursor=pointer]
+      - generic [ref=f3e46]: Ctrl + rolagem para aproximar · No celular, use dois dedos
+      - button "Tela cheia" [ref=f3e47] [cursor=pointer]
+  - contentinfo [ref=f3e57]:
+    - generic [ref=f3e58]: APRECIE CADA CAMADA.
+    - generic [ref=f3e59]:
+      - text: Um hambúrguer. Infinitas perspectivas.
+      - generic [aria-hidden] [ref=f3e60]: ✳

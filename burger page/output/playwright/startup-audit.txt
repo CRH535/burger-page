@@ -1,0 +1,84 @@
+async page => {
+  const errors = [];
+  page.on(`pageerror`, error => errors.push(String(error)));
+  const read = () => page.evaluate(async () => {
+    const urls = performance.getEntriesByType(`resource`);
+    const fiber = await import(urls.find(entry => entry.name.includes(`/@react-three_fiber.js`)).name);
+    const editor = await import(urls.filter(entry => entry.name.includes(`/src/components/burger-editor.mjs`)).at(-1).name);
+    const root = fiber._roots.get(document.querySelector(`canvas`));
+    const pivot = root?.store.getState().scene.getObjectByName(`Burger editor`);
+    if (!pivot) return { physics: null, counts: {}, baconGeometry: [] };
+    const active = pivot.children.filter(layer => layer.visible && layer.name.startsWith(`burger-serving-`));
+    const counts = {};
+    const baconGeometry = [];
+    for (const layer of active) {
+      const id = layer.userData.ingredient;
+      counts[id] = (counts[id] || 0) + 1;
+      if (id === `bacon`) layer.traverse(mesh => { if (mesh.isMesh) baconGeometry.push(mesh.geometry.id); });
+    }
+    return { instance: pivot.uuid, physics: editor.getBurgerPhysicsState(pivot.parent), counts, baconGeometry };
+  });
+  const states = [];
+  const checkCounts = snapshot => {
+    if (JSON.stringify(snapshot.counts) !== JSON.stringify({ meat: 2, cheese: 1, lettuce: 1, bacon: 2, tomato: 3 })) {
+      // Object order is irrelevant: verify each serving individually.
+      for (const [id, count] of Object.entries({ meat: 2, cheese: 1, lettuce: 1, bacon: 2, tomato: 3 })) {
+        if (snapshot.counts[id] !== count) throw new Error(`Unexpected default quantity: ` + id);
+      }
+    }
+  };
+  const settled = async label => {
+    await page.waitForFunction(() => !document.querySelector(`[role=status]`));
+    let snapshot;
+    for (let attempt = 0; attempt < 80; attempt++) {
+      snapshot = await read();
+      if (snapshot.physics?.sleeping && snapshot.physics.time > 0.1) break;
+      await page.waitForTimeout(250);
+    }
+    if (!snapshot.physics?.sleeping) throw new Error(label + ` did not initialize/settle physics`);
+    if (snapshot.physics.penetration > 0.00001) throw new Error(label + ` has contact penetration`);
+    checkCounts(snapshot);
+    states.push({ label, ...snapshot });
+    return snapshot;
+  };
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: `no-preference` });
+  await page.reload();
+  await page.getByRole(`button`, { name: `Editar`, exact: true }).waitFor();
+  if (await page.getByRole(`button`, { name: `Pausar rotação`, exact: true }).count()) {
+    await page.getByRole(`button`, { name: `Pausar rotação`, exact: true }).click();
+  }
+  const initial = await settled(`first load without quantity edits`);
+  await page.screenshot({ path: `output/playwright/startup-default.png` });
+  await page.getByRole(`button`, { name: `Editar`, exact: true }).click();
+  await page.waitForTimeout(150);
+  const editing = await read();
+  checkCounts(editing);
+  if (editing.physics !== null) throw new Error(`Editing did not suspend physics`);
+  if (JSON.stringify(editing.baconGeometry) !== JSON.stringify(initial.baconGeometry)) throw new Error(`Opening editor replaced bacon`);
+  states.push({ label: `editor before quantity edits`, ...editing });
+  await page.getByRole(`button`, { name: `Montar burger`, exact: true }).click();
+  await page.waitForTimeout(150);
+  const unchanged = await settled(`conclude unchanged`);
+  if (JSON.stringify(unchanged.baconGeometry) !== JSON.stringify(initial.baconGeometry)) throw new Error(`Concluding replaced bacon`);
+  await page.getByRole(`button`, { name: `Reiniciar vista`, exact: true }).click();
+  const restarted = await settled(`restart view before quantity edits`);
+  if (restarted.instance === unchanged.instance) throw new Error(`Restart did not create a new initialized model`);
+  await page.reload();
+  const reloaded = await settled(`reload before quantity edits`);
+  if (reloaded.instance === restarted.instance) throw new Error(`Reload reused the previous model`);
+  await page.getByRole(`button`, { name: `Editar`, exact: true }).click();
+  await page.getByRole(`button`, { name: `Aumentar Bacon`, exact: true }).click();
+  await page.getByRole(`button`, { name: `Diminuir Bacon`, exact: true }).click();
+  await page.getByRole(`button`, { name: `Restaurar original`, exact: true }).click();
+  await page.getByRole(`button`, { name: `Montar burger`, exact: true }).click();
+  await page.waitForTimeout(150);
+  await settled(`restore default counts`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: `reduce` });
+  await page.reload();
+  await settled(`mobile cold load with reduced motion`);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(`Mobile overflow`);
+  if (errors.length || await page.getByRole(`alert`).count()) throw new Error(JSON.stringify(errors));
+  return { states, errors };
+}

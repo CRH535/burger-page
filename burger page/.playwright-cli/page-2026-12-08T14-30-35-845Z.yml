@@ -1,0 +1,68 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - link "Burger Studio, início" [ref=e5] [cursor=pointer]:
+      - /url: ./
+      - text: burger
+      - generic [ref=e10]: studio
+      - generic [ref=e11]: ®
+    - generic [ref=e12]: UM CLÁSSICO. TODOS OS ÂNGULOS.
+    - link "Explore em 3D" [ref=e13] [cursor=pointer]:
+      - /url: "#viewer"
+  - main [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]: FEITO PARA DAR ÁGUA NA BOCA
+      - heading "Seu burger, camada por camada." [level=1] [ref=e21]
+      - paragraph [ref=e22]: Comece pelos pães. Escolha os ingredientes e veja a montagem em 3D.
+    - generic [ref=e23]:
+      - generic [ref=e24]:
+        - generic [aria-hidden] [ref=e25]: BURGER
+        - generic [ref=e26]: EXPERIÊNCIA 3D
+        - generic [ref=e28]: THE ORIGINALNº 001
+        - group "Modelo 3D interativo de um hambúrguer. Arraste para girar, use Ctrl e a rolagem para aproximar e dê dois cliques para reiniciar." [ref=e29]:
+          - status [ref=e34]: Preparando seu burger…
+        - generic:
+          - generic: Arraste para explorar
+          - generic: 360° DE PURO APETITE
+      - region "Escolha os ingredientes" [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]:
+            - generic [ref=e39]: MONTE O SEU
+            - heading "O que vai no seu burger?" [level=2] [ref=e40]
+          - paragraph [ref=e41]: Só os pães. Vamos começar?
+        - generic [ref=e42]:
+          - button "Carne Dois hambúrgueres" [disabled] [ref=e43]:
+            - generic [ref=e45]:
+              - strong [ref=e46]: Carne
+              - generic [ref=e47]: Dois hambúrgueres
+          - button "Queijo Cheddar derretido" [disabled] [ref=e50]:
+            - generic [ref=e52]:
+              - strong [ref=e53]: Queijo
+              - generic [ref=e54]: Cheddar derretido
+          - button "Alface Uma camada de frescor" [disabled] [ref=e57]:
+            - generic [ref=e59]:
+              - strong [ref=e60]: Alface
+              - generic [ref=e61]: Uma camada de frescor
+          - button "Bacon O toque crocante" [disabled] [ref=e64]:
+            - generic [ref=e66]:
+              - strong [ref=e67]: Bacon
+              - generic [ref=e68]: O toque crocante
+          - button "Tomate Para completar" [disabled] [ref=e71]:
+            - generic [ref=e73]:
+              - strong [ref=e74]: Tomate
+              - generic [ref=e75]: Para completar
+        - generic [ref=e78]:
+          - generic [ref=e79]: Pães sempre incluídos. Clique para adicionar ou retirar.
+          - generic [ref=e80]:
+            - button "Começar de novo" [disabled] [ref=e81]
+            - button "Montar completo" [disabled] [ref=e82]
+    - generic [ref=e86]:
+      - generic [ref=e87]:
+        - button "Pausar rotação" [pressed] [ref=e88] [cursor=pointer]
+        - button "Reiniciar" [ref=e93] [cursor=pointer]
+      - generic [ref=e97]: Ctrl + rolagem para aproximar · No celular, use dois dedos
+      - button "Tela cheia" [ref=e98] [cursor=pointer]
+  - contentinfo [ref=e108]:
+    - generic [ref=e109]: APRECIE CADA CAMADA.
+    - generic [ref=e110]:
+      - text: Um hambúrguer. Infinitas perspectivas.
+      - generic [aria-hidden] [ref=e111]: ✳

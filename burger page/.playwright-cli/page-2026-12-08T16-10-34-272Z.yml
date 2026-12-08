@@ -1,0 +1,39 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - link "Burger Studio, início" [ref=e5] [cursor=pointer]:
+      - /url: ./
+      - text: burger
+      - generic [ref=e10]: studio
+      - generic [ref=e11]: ®
+    - generic [ref=e12]: UM CLÁSSICO. TODOS OS ÂNGULOS.
+    - link "Explore em 3D" [ref=e13] [cursor=pointer]:
+      - /url: "#viewer"
+  - main [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]: FEITO PARA DAR ÁGUA NA BOCA
+      - heading "O original, em cada detalhe." [level=1] [ref=e21]
+      - paragraph [ref=e22]: Gire, aproxime e descubra o hambúrguer em 3D.
+    - generic [ref=e23]:
+      - generic [aria-hidden] [ref=e24]: BURGER
+      - generic [ref=e25]: EXPERIÊNCIA 3D
+      - button "Editar" [disabled] [ref=e28]
+      - group "Modelo original do hambúrguer em 3D. Arraste para girar, use Ctrl e a rolagem para aproximar e dê dois cliques para reiniciar." [ref=e32]:
+        - status [ref=e37]: Carregando o modelo original…
+      - generic:
+        - generic:
+          - text: Camadas de sabor.
+          - strong: Detalhes de verdade.
+      - generic:
+        - generic: Arraste para explorar
+        - generic: 360° DE PURO APETITE
+    - generic [ref=e39]:
+      - generic [ref=e40]:
+        - button "Pausar rotação" [pressed] [ref=e41] [cursor=pointer]
+        - button "Reiniciar vista" [ref=e46] [cursor=pointer]
+      - generic [ref=e50]: Ctrl + rolagem para aproximar · No celular, use dois dedos
+      - button "Tela cheia" [ref=e51] [cursor=pointer]
+  - contentinfo [ref=e61]:
+    - generic [ref=e62]: APRECIE CADA CAMADA.
+    - generic [ref=e63]:
+      - text: Um hambúrguer. Infinitas perspectivas.
+      - generic [aria-hidden] [ref=e64]: ✳
