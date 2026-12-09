@@ -70,3 +70,10 @@ npm run preview
 ```
 
 Modelo de Daan / BluePixelAnimations, conforme o `readme.txt` fornecido na pasta `Burger`.
+
+# Site publicado
+
+Endereço: https://crh535.github.io/burger-page/
+
+O workflow `.github/workflows/pages.yml`, na raiz do repositório, instala as dependências, executa os testes e o lint, gera o build e publica apenas `burger page/dist` no GitHub Pages a cada push para `main`. Os caminhos dos arquivos usam a base do Vite para funcionar no subdiretório do site.
+

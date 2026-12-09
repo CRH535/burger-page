@@ -60,7 +60,7 @@ export default function App() {
           <div className="stage-actions"><button ref={editButton} className="edit-button" disabled={!loaded} aria-expanded={editing} aria-controls={editing ? 'burger-editor' : undefined} onClick={() => editing ? finishEditing() : setEditing(true)}>{editing ? <Check size={16} /> : <Pencil size={16} />}{editing ? 'Concluir' : 'Editar'}</button></div>
           <div className="model" role="group" aria-label="Modelo original do hambúrguer em 3D. Arraste para girar, use Ctrl e a rolagem para aproximar e dê dois cliques para reiniciar.">
             <ViewerError>
-              <ModelViewer key={version} url="/models/burger-original.glb" prepareScene={prepareBurgerEditor} updateScene={updateBurgerEditor} sceneState={{ editing, quantities, arrangement }} width="100%" height="100%" autoRotate={rotating && !editing} autoRotateSpeed={0.22} fit={0.95} tilt={8} startAngle={-20} float={0} hoverTilt={editing ? 0 : 0.035} shadowOpacity={0.25} onModelLoaded={() => setLoaded(true)} />
+              <ModelViewer key={version} url={`${import.meta.env.BASE_URL}models/burger-original.glb`} prepareScene={prepareBurgerEditor} updateScene={updateBurgerEditor} sceneState={{ editing, quantities, arrangement }} width="100%" height="100%" autoRotate={rotating && !editing} autoRotateSpeed={0.22} fit={0.95} tilt={8} startAngle={-20} float={0} hoverTilt={editing ? 0 : 0.035} shadowOpacity={0.25} onModelLoaded={() => setLoaded(true)} />
               {!loaded && <div className="loading" role="status"><span className="spinner" />Carregando o modelo original…</div>}
             </ViewerError>
           </div>
