@@ -1,0 +1,30 @@
+async page => {
+  const errors = [], failed = [], assets = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  page.on('response', response => {
+    if (response.status() >= 400) failed.push({url:response.url(), status:response.status()});
+    if (response.url().includes('burger-original.glb')) assets.push({url:response.url(), status:response.status()});
+  });
+  await page.setViewportSize({width:1280,height:900});
+  const response = await page.goto('https://crh535.github.io/burger-page/', {waitUntil:'domcontentloaded'});
+  if (response.status() !== 200) throw Error('Site HTTP ' + response.status());
+  const edit = page.getByRole('button',{name:'Editar',exact:true});
+  await edit.waitFor({timeout:90000});
+  await page.waitForFunction(() => !document.querySelector('.edit-button').disabled, null, {timeout:90000});
+  await page.screenshot({path:'output/playwright/pages-desktop.png',fullPage:true});
+  await edit.click();
+  const bacon = page.getByRole('spinbutton',{name:'Quantidade de Bacon',exact:true});
+  await bacon.fill('5');
+  await page.getByRole('button',{name:'Montar burger',exact:true}).click();
+  await page.waitForTimeout(1800);
+  if (await page.locator('#burger-editor').count()) throw Error('Editor did not close');
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(500);
+  const mobile = await page.evaluate(() => ({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,canvas:!!document.querySelector('canvas')}));
+  await page.screenshot({path:'output/playwright/pages-mobile.png',fullPage:true});
+  await edit.click();
+  if (await bacon.inputValue() !== '5') throw Error('Quantity did not persist');
+  await page.getByRole('button',{name:'Montar burger',exact:true}).click();
+  if (errors.length || failed.length || !assets.some(asset => asset.status === 200) || mobile.scrollWidth > mobile.width) throw Error(JSON.stringify({errors,failed,assets,mobile}));
+  return {status:response.status(),title:await page.title(),errors,failed,assets,mobile,editor:'passed'};
+}
